@@ -1,0 +1,1076 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ashen Crown — Diagramas JS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Share+Tech+Mono&family=Raleway:wght@300;400;600;700&display=swap" rel="stylesheet" />
+  <style>*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; } body { background: #07090d; }</style>
+</head>
+<body>
+  <div id="app"></div>
+  <script>
+// styles.js — CSS-in-JS: inyecta todos los estilos globales dinámicamente
+
+const TOKENS = {
+  gold:    '#c8922a',
+  goldDim: 'rgba(200,146,42,0.25)',
+  goldGlow:'rgba(200,146,42,0.08)',
+  bg:      '#07090d',
+  bg2:     '#0d1018',
+  text:    '#e8dcc8',
+  textDim: '#8a7a68',
+  blue:    '#7abfff',
+  green:   '#6dffb3',
+  red:     '#ff7a7a',
+  purple:  '#b388ff',
+  border:  'rgba(200,146,42,0.18)',
+};
+
+function injectGlobalStyles() {
+  const css = `
+    :root {
+      --gold:    ${TOKENS.gold};
+      --gold-dim:${TOKENS.goldDim};
+      --gold-glow:${TOKENS.goldGlow};
+      --bg:      ${TOKENS.bg};
+      --bg2:     ${TOKENS.bg2};
+      --text:    ${TOKENS.text};
+      --text-dim:${TOKENS.textDim};
+      --blue:    ${TOKENS.blue};
+      --green:   ${TOKENS.green};
+      --red:     ${TOKENS.red};
+      --purple:  ${TOKENS.purple};
+      --border:  ${TOKENS.border};
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Raleway', sans-serif;
+      min-height: 100vh;
+    }
+
+    /* ── NAV ── */
+    .ac-nav {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(7,9,13,0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center;
+      padding: 0 32px; height: 52px; gap: 0;
+    }
+    .ac-nav-brand {
+      font-family: 'Cinzel', serif;
+      font-size: 0.82rem; color: var(--gold);
+      letter-spacing: 4px; margin-right: 36px; white-space: nowrap;
+    }
+    .ac-tabs { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; }
+    .ac-tabs::-webkit-scrollbar { display: none; }
+    .ac-tab {
+      background: none; border: none;
+      color: var(--text-dim);
+      font-family: 'Raleway', sans-serif;
+      font-size: 0.68rem; letter-spacing: 2px; text-transform: uppercase;
+      padding: 6px 14px; border-radius: 4px 4px 0 0;
+      cursor: pointer; transition: all .2s; white-space: nowrap;
+    }
+    .ac-tab:hover { color: var(--gold); background: var(--gold-glow); }
+    .ac-tab.active {
+      color: var(--gold);
+      background: rgba(200,146,42,0.1);
+      border-bottom: 2px solid var(--gold);
+    }
+
+    /* ── SECTION ── */
+    .ac-section { display: none; padding: 40px 48px 64px; max-width: 1200px; margin: 0 auto; animation: fadeIn .3s ease; }
+    .ac-section.active { display: block; }
+    @keyframes fadeIn { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+
+    /* ── SECTION HEADER ── */
+    .ac-header { text-align: center; margin-bottom: 40px; }
+    .ac-title { font-family:'Cinzel',serif; font-size:1.75rem; color:var(--gold); letter-spacing:6px; margin-bottom:8px; }
+    .ac-sub { font-size:.75rem; color:var(--text-dim); letter-spacing:3px; text-transform:uppercase; }
+    .ac-line { width:80px; height:2px; background:linear-gradient(90deg,transparent,var(--gold),transparent); margin:14px auto 0; }
+
+    /* ── SHARED BOX ── */
+    .ac-box {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 10px; padding: 20px 24px;
+    }
+    .ac-box.gold  { border-color: rgba(200,146,42,0.5); }
+    .ac-box.blue  { border-color: rgba(122,191,255,0.4); }
+    .ac-box.green { border-color: rgba(109,255,179,0.35); }
+    .ac-box.purple{ border-color: rgba(179,136,255,0.4); }
+    .ac-box.red   { border-color: rgba(255,122,122,0.4); }
+
+    /* ── ARCH DIAGRAM ── */
+    .arch-wrap { display:flex; flex-direction:column; align-items:center; gap:12px; }
+    .arch-row  { display:flex; align-items:center; justify-content:center; gap:32px; }
+    .arch-layer h3 { font-family:'Cinzel',serif; font-size:.75rem; letter-spacing:3px; margin-bottom:10px; }
+    .arch-layer.gold h3   { color:var(--gold); }
+    .arch-layer.blue h3   { color:var(--blue); }
+    .arch-layer.green h3  { color:var(--green); }
+    .arch-layer ul { list-style:none; }
+    .arch-layer li { font-size:.7rem; color:#999; padding:2px 0 2px 14px; position:relative; }
+    .arch-layer li::before { content:'▸'; position:absolute; left:0; color:var(--gold); font-size:.58rem; top:4px; }
+    .arch-inner-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-top:10px; }
+    .arch-inner-col p.col-title { font-family:'Share Tech Mono',monospace; font-size:.6rem; color:var(--gold); margin-bottom:4px; }
+    .arch-inner-col ul { list-style:none; }
+    .arch-inner-col li { font-size:.65rem; color:#999; padding:2px 0 2px 12px; position:relative; }
+    .arch-inner-col li::before { content:'▸'; position:absolute; left:0; color:var(--gold); font-size:.55rem; top:3px; }
+    .arch-arrow {
+      display:flex; flex-direction:column; align-items:center; gap:3px; padding:4px 0;
+    }
+    .arch-arrow .a-line { width:2px; height:22px; background:linear-gradient(180deg,var(--gold-dim),var(--gold)); }
+    .arch-arrow .a-label { font-size:.58rem; color:var(--text-dim); letter-spacing:1px; background:var(--bg); padding:2px 8px; }
+
+    /* ── CLASS DIAGRAM ── */
+    .class-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:18px; align-items:start; }
+    .class-box { background:var(--bg2); border:1px solid var(--border); border-radius:8px; overflow:hidden; font-family:'Share Tech Mono',monospace; }
+    .class-box.entity { border-color:rgba(200,146,42,.5); }
+    .class-box.service { border-color:rgba(122,191,255,.4); }
+    .class-box.dto    { border-color:rgba(109,255,179,.35); }
+    .class-box.enum   { border-color:rgba(179,136,255,.4); }
+    .class-head { padding:10px 14px; display:flex; flex-direction:column; gap:2px; }
+    .class-box.entity .class-head  { background:rgba(200,146,42,.1); }
+    .class-box.service .class-head { background:rgba(122,191,255,.08); }
+    .class-box.dto .class-head     { background:rgba(109,255,179,.07); }
+    .class-box.enum .class-head    { background:rgba(179,136,255,.08); }
+    .class-stereo { font-size:.56rem; opacity:.7; }
+    .class-box.entity .class-stereo  { color:var(--gold); }
+    .class-box.service .class-stereo { color:var(--blue); }
+    .class-box.dto .class-stereo    { color:var(--green); }
+    .class-box.enum .class-stereo   { color:var(--purple); }
+    .class-name { font-size:.82rem; font-weight:bold; }
+    .class-box.entity .class-name  { color:var(--gold); }
+    .class-box.service .class-name { color:var(--blue); }
+    .class-box.dto .class-name     { color:var(--green); }
+    .class-box.enum .class-name    { color:var(--purple); }
+    .class-sect { padding:8px 14px; border-top:1px solid rgba(255,255,255,.05); }
+    .class-sect p { font-size:.63rem; color:#888; padding:2px 0; line-height:1.6; }
+    .class-sect p.method { color:#aaa; }
+    .vis-pub  { color:var(--green); }
+    .vis-priv { color:var(--red); }
+    .type-kw  { color:var(--blue); }
+
+    /* ── SEQUENCE ── */
+    .seq-wrap { overflow-x:auto; }
+    .seq-svg-wrap { min-width:860px; }
+
+    /* ── STATE ── */
+    .state-outer { display:flex; gap:48px; justify-content:center; flex-wrap:wrap; align-items:flex-start; }
+    .state-col-title { font-family:'Cinzel',serif; font-size:.68rem; color:var(--gold); letter-spacing:3px; text-align:center; margin-bottom:18px; }
+    .state-col { display:flex; flex-direction:column; align-items:center; gap:0; }
+    .state-node {
+      background:var(--bg2); border:2px solid var(--border);
+      border-radius:50px; padding:12px 28px; text-align:center; min-width:150px;
+    }
+    .state-node.gold   { border-color:var(--gold); box-shadow:0 0 14px rgba(200,146,42,.12); }
+    .state-node.blue   { border-color:rgba(122,191,255,.5); }
+    .state-node.green  { border-color:rgba(109,255,179,.45); }
+    .state-node.red    { border-color:rgba(255,122,122,.45); }
+    .state-node.purple { border-color:rgba(179,136,255,.45); }
+    .state-node h4 { font-family:'Cinzel',serif; font-size:.68rem; letter-spacing:2px; }
+    .state-node.gold h4   { color:var(--gold); }
+    .state-node.blue h4   { color:var(--blue); }
+    .state-node.green h4  { color:var(--green); }
+    .state-node.red h4    { color:var(--red); }
+    .state-node.purple h4 { color:var(--purple); }
+    .state-node p { font-size:.6rem; color:#666; margin-top:3px; }
+    .state-arrow { display:flex; flex-direction:column; align-items:center; gap:2px; padding:5px 0; }
+    .state-arrow .arr  { color:var(--gold-dim); font-size:.95rem; }
+    .state-arrow span  { font-size:.57rem; color:var(--text-dim); letter-spacing:1px; background:var(--bg); padding:1px 6px; }
+
+    /* ── PATTERNS ── */
+    .pattern-grid { display:grid; grid-template-columns:1fr 1fr; gap:24px; }
+    .pattern-group { background:var(--bg2); border:1px solid var(--border); border-radius:12px; padding:24px; }
+    .pattern-group h3 { font-family:'Cinzel',serif; font-size:.82rem; color:var(--gold); letter-spacing:3px; margin-bottom:18px; padding-bottom:10px; border-bottom:1px solid var(--border); }
+    .pattern-item { display:flex; gap:12px; margin-bottom:14px; align-items:flex-start; }
+    .p-badge { font-size:.56rem; padding:3px 8px; border-radius:20px; letter-spacing:1px; white-space:nowrap; flex-shrink:0; margin-top:2px; }
+    .p-badge.gof  { background:rgba(200,146,42,.1); border:1px solid rgba(200,146,42,.35); color:var(--gold); }
+    .p-badge.arch { background:rgba(122,191,255,.08); border:1px solid rgba(122,191,255,.3); color:var(--blue); }
+    .p-info h4 { font-size:.76rem; color:var(--text); margin-bottom:3px; font-family:'Share Tech Mono',monospace; }
+    .p-info p  { font-size:.67rem; color:#777; line-height:1.65; }
+
+    /* ── COMPONENT ── */
+    .comp-diagram { display:flex; flex-direction:column; gap:16px; }
+    .comp-layer { border:1px solid var(--border); border-radius:10px; padding:16px 20px; position:relative; }
+    .comp-layer.frontend { border-color:rgba(122,191,255,.35); }
+    .comp-layer.backend  { border-color:rgba(200,146,42,.35); }
+    .comp-layer.db       { border-color:rgba(109,255,179,.3); }
+    .comp-layer.ai       { border-color:rgba(179,136,255,.3); }
+    .comp-layer-label {
+      position:absolute; top:-10px; left:16px;
+      background:var(--bg); padding:0 8px;
+      font-family:'Cinzel',serif; font-size:.6rem; letter-spacing:2px;
+    }
+    .comp-layer.frontend .comp-layer-label { color:var(--blue); }
+    .comp-layer.backend  .comp-layer-label { color:var(--gold); }
+    .comp-layer.db       .comp-layer-label { color:var(--green); }
+    .comp-layer.ai       .comp-layer-label { color:var(--purple); }
+    .comp-boxes { display:flex; flex-wrap:wrap; gap:10px; margin-top:8px; }
+    .comp-box {
+      background:rgba(255,255,255,.025);
+      border:1px solid rgba(255,255,255,.07);
+      border-radius:8px; padding:10px 16px;
+      display:flex; flex-direction:column; gap:3px;
+    }
+    .comp-box.blue   { border-color:rgba(122,191,255,.2); }
+    .comp-box.gold   { border-color:rgba(200,146,42,.25); }
+    .comp-box.green  { border-color:rgba(109,255,179,.2); }
+    .comp-box.purple { border-color:rgba(179,136,255,.2); }
+    .comp-box .cb-name { font-family:'Share Tech Mono',monospace; font-size:.7rem; }
+    .comp-box.blue .cb-name   { color:var(--blue); }
+    .comp-box.gold .cb-name   { color:var(--gold); }
+    .comp-box.green .cb-name  { color:var(--green); }
+    .comp-box.purple .cb-name { color:var(--purple); }
+    .comp-box .cb-desc { font-size:.6rem; color:#666; }
+    .comp-connector { display:flex; align-items:center; gap:12px; padding:4px 0; }
+    .comp-connector .cl { flex:1; height:1px; background:linear-gradient(90deg,transparent,var(--border),transparent); max-width:180px; }
+    .comp-connector span { font-size:.58rem; color:var(--text-dim); letter-spacing:1px; }
+  `;
+
+  const style = document.createElement('style');
+  style.textContent = css;
+  document.head.appendChild(style);
+}
+
+
+// dom.js — Utilidades para crear y componer nodos del DOM con JS puro
+
+/**
+ * Crea un elemento HTML con atributos, clases y texto opcionales.
+ * @param {string} tag
+ * @param {Object} opts
+ * @returns {HTMLElement}
+ */
+function el(tag, opts = {}) {
+  const node = document.createElement(tag);
+  if (opts.cls)  node.className = (Array.isArray(opts.cls) ? opts.cls.join(' ') : opts.cls);
+  if (opts.text) node.textContent = opts.text;
+  if (opts.html) node.innerHTML = opts.html;
+  if (opts.id)   node.id = opts.id;
+  if (opts.style) Object.assign(node.style, opts.style);
+  if (opts.attrs) Object.entries(opts.attrs).forEach(([k, v]) => node.setAttribute(k, v));
+  if (opts.on)   Object.entries(opts.on).forEach(([k, v]) => node.addEventListener(k, v));
+  return node;
+}
+
+/**
+ * Añade múltiples hijos a un padre.
+ * @param {HTMLElement} parent
+ * @param {...HTMLElement} children
+ * @returns {HTMLElement} parent
+ */
+function append(parent, ...children) {
+  children.flat(Infinity).forEach(c => { if (c) parent.appendChild(c); });
+  return parent;
+}
+
+/**
+ * Shorthand para crear un div con clase(s).
+ */
+function div(cls, ...children) {
+  const d = document.createElement('div');
+  d.className = cls;
+  children.flat(Infinity).forEach(c => {
+    if (typeof c === 'string') d.insertAdjacentHTML('beforeend', c);
+    else if (c) d.appendChild(c);
+  });
+  return d;
+}
+
+/**
+ * Crea un nodo de texto SVG-safe.
+ */
+function svgEl(tag, attrs = {}) {
+  const ns = 'http://www.w3.org/2000/svg';
+  const node = document.createElementNS(ns, tag);
+  Object.entries(attrs).forEach(([k, v]) => node.setAttribute(k, v));
+  return node;
+}
+
+
+// data.js — Datos de todos los diagramas como objetos JavaScript puros
+
+// ══════════════════════════════════════════
+// DIAGRAMA 1 — ARQUITECTURA
+// ══════════════════════════════════════════
+const ARCH_DATA = {
+  client: {
+    label: '🖥️ CLIENTE / BROWSER',
+    color: 'gold',
+    items: ['TypeScript + Vite', 'Canvas 2D API', 'Sin frameworks UI', 'Desplegado en Vercel'],
+  },
+  gemini: {
+    label: '🌐 GEMINI AI',
+    color: 'blue',
+    items: ['Gemini 1.5 Flash', 'Narrativa generativa', 'Llamada async paralela', 'Respuesta JSON — 8 campos'],
+  },
+  backendLabel: '⚙️ BACKEND — Spring Boot 3.2 / Java 17 / Render',
+  backendCols: [
+    { title: 'Controllers', items: ['GameController', 'LevelController', 'AuthController'] },
+    { title: 'Services',    items: ['GameService', 'AIService', 'CombatService', 'PathfindingService'] },
+    { title: 'Repositories',items: ['GameRepository', 'LevelRepository', 'UserRepository'] },
+    { title: 'Security',    items: ['Spring Security', 'JWT Auth', 'BCrypt'] },
+  ],
+  databases: [
+    { label: '🗄️ H2 In-Memory', color: 'green', items: ['Base de datos local', 'Solo desarrollo'] },
+    { label: '🐘 PostgreSQL',   color: 'green', items: ['Producción en Render', 'GameState, Users, Levels'] },
+  ],
+  arrows: [
+    'REST API · JSON/HTTP · CORS',
+    'JPA / Hibernate · JDBC · SQL',
+  ],
+};
+
+// ══════════════════════════════════════════
+// DIAGRAMA 2 — CLASES
+// ══════════════════════════════════════════
+const CLASS_DATA = [
+  {
+    kind: 'entity', stereo: '«entity»', name: 'GameState',
+    attrs: [
+      ['priv','id','Long'], ['priv','mapData','GameMap'],
+      ['priv','playerUnits','List<Unit>'], ['priv','enemyUnits','List<Unit>'],
+      ['priv','currentTurn','TurnType'], ['priv','seed','long'],
+    ],
+    methods: [['pub','isGameOver()','boolean'], ['pub','getActiveUnits()','List<Unit>']],
+  },
+  {
+    kind: 'entity', stereo: '«entity»', name: 'Unit',
+    attrs: [
+      ['priv','id','Long'], ['priv','name','String'], ['priv','unitClass','UnitClass'],
+      ['priv','hp, maxHp','int'], ['priv','atk, def, spd','int'],
+      ['priv','weapon','Weapon'], ['priv','behavior','BehaviorType'],
+      ['priv','exp, level','int'], ['priv','hasMoved','boolean'],
+    ],
+    methods: [['pub','isAlive()','boolean'], ['pub','takeDamage(dmg)','void']],
+  },
+  {
+    kind: 'entity', stereo: '«entity»', name: 'Weapon',
+    attrs: [
+      ['priv','name','String'], ['priv','type','WeaponType'],
+      ['priv','might','int'], ['priv','hit','int'],
+      ['priv','crit','int'], ['priv','range','int'],
+    ],
+    methods: [['pub','getTriangleBonus(other)','float']],
+  },
+  {
+    kind: 'service', stereo: '«service»', name: 'CombatService',
+    attrs: [['priv','expService','ExperienceService']],
+    methods: [
+      ['pub','calculateCombat(atk, def)','CombatResultDto'],
+      ['pub','calcHitRate()','int'],
+      ['pub','calcDamage()','int'],
+      ['pub','canDoubleAttack()','boolean'],
+    ],
+  },
+  {
+    kind: 'service', stereo: '«service»', name: 'AIService',
+    attrs: [
+      ['priv','pathfinding','PathfindingService'],
+      ['priv','movement','MovementService'],
+      ['priv','combat','CombatService'],
+    ],
+    methods: [
+      ['pub','executeEnemyTurn(state)','EnemyTurnResultDto'],
+      ['priv','chooseTarget(unit)','Unit'],
+      ['priv','getBestPosition()','Tile'],
+    ],
+  },
+  {
+    kind: 'service', stereo: '«service»', name: 'PathfindingService',
+    attrs: [],
+    methods: [
+      ['pub','findPath(from, to, map)','List<Tile>'],
+      ['pub','getReachable(unit, map)','Set<Tile>'],
+    ],
+    note: 'Algoritmo: A* + BFS',
+  },
+  {
+    kind: 'dto', stereo: '«dto»', name: 'CombatResultDto',
+    attrs: [
+      ['pub','attackerHit','boolean'], ['pub','defenderHit','boolean'],
+      ['pub','damageDealt','int'],    ['pub','damageTaken','int'],
+      ['pub','isCrit','boolean'],     ['pub','expGained','int'],
+      ['pub','levelUp','boolean'],
+    ],
+    methods: [],
+  },
+  {
+    kind: 'enum', stereo: '«enum»', name: 'BehaviorType',
+    values: ['AGGRESSIVE', 'DEFENSIVE', 'PATROL'],
+    note: 'score: int\nactivationRange: int\npriority: int',
+    attrs: [], methods: [],
+  },
+  {
+    kind: 'enum', stereo: '«enum»', name: 'WeaponType',
+    values: ['SWORD', 'AXE', 'LANCE', 'BOW', 'MAGIC'],
+    note: 'Triángulo:\nSWORD > AXE > LANCE > SWORD',
+    attrs: [], methods: [],
+  },
+];
+
+// ══════════════════════════════════════════
+// DIAGRAMA 3 — SECUENCIA
+// ══════════════════════════════════════════
+const SEQ_DATA = {
+  actors: [
+    { label: '👤 JUGADOR',       color: 'gold'   },
+    { label: '🖥️ GAMEPAGE.TS',   color: 'blue'   },
+    { label: '⚙️ GAMESERVICE.TS',color: 'blue'   },
+    { label: '🌐 BACKEND API',   color: 'gold'   },
+    { label: '⚔️ COMBATSERVICE', color: 'green'  },
+    { label: '🤖 AISERVICE',     color: 'purple' },
+  ],
+  // [fromIdx, toIdx, label, style: solid|dashed, direction: fwd|back]
+  messages: [
+    [0, 1, 'click(enemyUnit)',                              'solid',  'fwd'],
+    [1, 2, 'attack(attacker, target)',                      'solid',  'fwd'],
+    [2, 3, 'POST /game/attack {attackerId, targetId}',      'solid',  'fwd'],
+    [3, 4, 'calculateCombat(atk, def)',                     'solid',  'fwd'],
+    [4, 3, 'CombatResultDto',                               'dashed', 'back'],
+    [3, 5, 'executeEnemyTurn(gameState)',                    'solid',  'fwd'],
+    [5, 3, 'EnemyTurnResultDto (moves + attacks)',           'dashed', 'back'],
+    [3, 2, '200 OK { combatResult, enemyTurn, gameState }', 'dashed', 'back'],
+    [2, 1, 'animateBattle() → renderGameState()',           'dashed', 'back'],
+  ],
+};
+
+// ══════════════════════════════════════════
+// DIAGRAMA 4 — MÁQUINA DE ESTADOS
+// ══════════════════════════════════════════
+const STATE_DATA = {
+  screens: {
+    title: 'PANTALLAS',
+    nodes: [
+      { label: 'MENU',      sub: 'Menú principal',     color: 'gold'   },
+      { arrow: 'Iniciar partida' },
+      { row: [
+        { label: 'CAMPAIGN', sub: 'Selección nivel', color: 'blue'   },
+        { label: 'AI MODES', sub: 'Lobby IA',        color: 'purple' },
+      ]},
+      { arrow: 'Confirmar nivel' },
+      { label: 'CUTSCENE',  sub: 'Intro narrativa',    color: 'green'  },
+      { arrow: 'Fin cutscene' },
+      { label: 'GAME',      sub: 'Partida activa',     color: 'gold'   },
+      { arrow: 'Victoria / Derrota' },
+      { label: 'GAME OVER', sub: 'Resultado final',    color: 'red'    },
+    ],
+  },
+  turn: {
+    title: 'TURNO DEL JUGADOR',
+    nodes: [
+      { label: 'IDLE',         sub: 'Esperando input',        color: 'gold'   },
+      { arrow: 'Clic en unidad propia' },
+      { label: 'UNIT SELECTED',sub: 'Mostrar rango mov',      color: 'blue'   },
+      { arrow: 'Clic en tile alcanzable' },
+      { label: 'MOVED',        sub: 'Unidad reposicionada',   color: 'purple' },
+      { arrow: 'Clic en enemigo en rango' },
+      { label: 'COMBAT ANIM', sub: 'Overlay de batalla',     color: 'green'  },
+      { arrow: 'Todas las unidades actuaron' },
+      { label: 'ENEMY TURN',  sub: 'IA ejecuta acciones',    color: 'red'    },
+    ],
+  },
+};
+
+// ══════════════════════════════════════════
+// DIAGRAMA 5 — PATRONES
+// ══════════════════════════════════════════
+const PATTERN_DATA = [
+  {
+    groupTitle: '⚙️ BACKEND — Java / Spring Boot',
+    items: [
+      { badge:'arch', badgeLabel:'Arquitectural', name:'Service Layer',       desc:'Lógica de negocio encapsulada en @Service. GameService, CombatService y AIService actúan como capa intermedia entre Controllers y Repositories.' },
+      { badge:'gof',  badgeLabel:'GOF',           name:'Strategy',            desc:'Cada BehaviorType (AGGRESSIVE, DEFENSIVE, PATROL) implementa una estrategia de movimiento e IA distinta dentro de AIService.' },
+      { badge:'arch', badgeLabel:'Arquitectural', name:'Repository',          desc:'GameRepository y LevelRepository extienden JpaRepository. Abstrae el acceso a datos sin SQL manual.' },
+      { badge:'gof',  badgeLabel:'GOF',           name:'DTO',                 desc:'CombatResultDto y EnemyTurnResultDto separan la representación de red de las entidades internas. Evitan over-fetching.' },
+      { badge:'gof',  badgeLabel:'GOF',           name:'Singleton (Spring)',   desc:'Todos los @Service y @Repository son Singletons gestionados por el contenedor IoC de Spring. Una sola instancia por contexto.' },
+      { badge:'arch', badgeLabel:'Arquitectural', name:'MVC + DI',            desc:'Controllers reciben requests HTTP. @Autowired inyecta dependencias automáticamente. Separación clara de responsabilidades.' },
+      { badge:'gof',  badgeLabel:'GOF',           name:'Value Object / Enum', desc:'WeaponType y BehaviorType son enums con atributos propios (score, range, priority), comportándose como Value Objects ricos.' },
+    ],
+  },
+  {
+    groupTitle: '🖥️ FRONTEND — TypeScript / Canvas',
+    items: [
+      { badge:'gof',  badgeLabel:'GOF',           name:'Page Object',         desc:'Cada pantalla (GamePage, MenuPage, AIModesPage) encapsula su propio estado, renderizado y eventos en una clase independiente.' },
+      { badge:'gof',  badgeLabel:'GOF',           name:'Singleton',           desc:'AudioManager mantiene una única instancia que gestiona toda la música y efectos de sonido del juego.' },
+      { badge:'arch', badgeLabel:'Arquitectural', name:'State Machine',       desc:'GamePage mantiene un estado explícito (IDLE → UNIT_SELECTED → MOVED → COMBAT_ANIM → ENEMY_TURN) que controla qué inputs acepta.' },
+      { badge:'gof',  badgeLabel:'GOF',           name:'Observer (rAF)',      desc:'El game loop con requestAnimationFrame notifica el estado actualizado a todos los componentes de renderizado en cada frame.' },
+      { badge:'gof',  badgeLabel:'GOF',           name:'Template Method',     desc:'Clase base Page define el ciclo init → render → destroy. Cada subclase implementa su comportamiento sin cambiar el esqueleto.' },
+      { badge:'arch', badgeLabel:'Arquitectural', name:'Lazy Loading + Async',desc:'GeminiService carga la narrativa en paralelo sin bloquear la UI. Los recursos de audio y assets se cargan bajo demanda.' },
+      { badge:'arch', badgeLabel:'Arquitectural', name:'Event-Driven',        desc:'Toda la interacción del canvas se maneja con listeners de eventos (click, keydown, mousemove). Desacopla la entrada del renderizado.' },
+    ],
+  },
+];
+
+// ══════════════════════════════════════════
+// DIAGRAMA 6 — COMPONENTES
+// ══════════════════════════════════════════
+const COMPONENT_DATA = [
+  {
+    kind: 'ai', label: 'IA GENERATIVA EXTERNA',
+    boxes: [
+      { color:'purple', name:'Gemini 1.5 Flash',    desc:'Narrativa generativa en tiempo real' },
+      { color:'purple', name:'GeminiService.ts',    desc:'Cliente HTTP async → JSON 8 campos' },
+      { color:'purple', name:'AILevelGenerator.ts', desc:'LCG seeded RNG + Cellular Automata' },
+    ],
+  },
+  { connector: 'HTTPS API CALLS (paralelo, no bloquea UI)' },
+  {
+    kind: 'frontend', label: 'FRONTEND — TypeScript + Canvas 2D (Vercel)',
+    boxes: [
+      { color:'blue', name:'GamePage.ts',     desc:'Motor: render, input, state machine' },
+      { color:'blue', name:'AIModesPage.ts',  desc:'Lobby IA: mini-mapa y roster'        },
+      { color:'blue', name:'CampaignPage.ts', desc:'Selección de niveles'                 },
+      { color:'blue', name:'MenuPage.ts',     desc:'Navegación principal'                 },
+      { color:'blue', name:'CutscenePage.ts', desc:'Video + diálogos narrativos'          },
+      { color:'blue', name:'LoginPage.ts',    desc:'Auth UI + JWT storage'               },
+      { color:'blue', name:'GameService.ts',  desc:'REST client: move / attack / end-turn'},
+      { color:'blue', name:'AudioManager.ts', desc:'Singleton: música + SFX'             },
+    ],
+  },
+  { connector: 'REST API · JSON/HTTP · CORS configurado' },
+  {
+    kind: 'backend', label: 'BACKEND — Java 17 + Spring Boot 3.2 (Render)',
+    boxes: [
+      { color:'gold', name:'GameController',    desc:'/game/* endpoints'       },
+      { color:'gold', name:'LevelController',   desc:'/levels/* campañas'      },
+      { color:'gold', name:'AuthController',    desc:'/auth/* login + register'},
+      { color:'gold', name:'GameService',       desc:'Estado de partida'        },
+      { color:'gold', name:'AIService',         desc:'Estrategias de enemigos' },
+      { color:'gold', name:'CombatService',     desc:'Fórmulas Fire Emblem'    },
+      { color:'gold', name:'PathfindingService',desc:'A* + BFS'                },
+      { color:'gold', name:'AuthService',       desc:'BCrypt + JWT'            },
+    ],
+  },
+  { connector: 'JPA / Hibernate · JDBC · SQL' },
+  {
+    kind: 'db', label: 'BASE DE DATOS',
+    boxes: [
+      { color:'green', name:'H2 In-Memory',    desc:'Desarrollo local'                             },
+      { color:'green', name:'PostgreSQL (Render)',desc:'Producción: GameState, Users, Levels, Campaign'},
+    ],
+  },
+];
+
+
+// diagrams.js — Constructores de cada diagrama usando JS puro (sin HTML estático)
+
+// ─────────────────────────────────────────────
+// HELPERS COMPARTIDOS
+// ─────────────────────────────────────────────
+function sectionHeader(title, sub) {
+  return div('ac-header',
+    el('h2', { cls: 'ac-title', text: title }),
+    el('p',  { cls: 'ac-sub',   text: sub   }),
+    div('ac-line'),
+  );
+}
+
+function archBox(data) {
+  const box = div(`ac-box arch-layer ${data.color}`);
+  append(box, el('h3', { text: data.label }));
+  const ul = el('ul');
+  data.items.forEach(i => append(ul, el('li', { text: i })));
+  append(box, ul);
+  return box;
+}
+
+function archArrow(label) {
+  return div('arch-arrow',
+    div('a-line'),
+    el('span', { cls: 'a-label', text: label }),
+    div('a-line', ...[] ),
+  );
+}
+
+// ─────────────────────────────────────────────
+// DIAGRAM 1 — ARQUITECTURA
+// ─────────────────────────────────────────────
+function buildArchDiagram() {
+  const wrap = div('arch-wrap');
+
+  // Row: Cliente + Gemini
+  const topRow = div('arch-row',
+    archBox(ARCH_DATA.client),
+    archBox(ARCH_DATA.gemini),
+  );
+  append(wrap, topRow);
+
+  // Arrow
+  append(wrap, archArrow(ARCH_DATA.arrows[0]));
+
+  // Backend block
+  const backBox = div('ac-box arch-layer gold', el('h3', { text: ARCH_DATA.backendLabel }));
+  const grid = div('arch-inner-grid');
+  ARCH_DATA.backendCols.forEach(col => {
+    const colDiv = div('arch-inner-col');
+    append(colDiv, el('p', { cls:'col-title', text: col.title }));
+    const ul = el('ul');
+    col.items.forEach(i => append(ul, el('li', { text: i })));
+    append(colDiv, ul);
+    append(grid, colDiv);
+  });
+  append(backBox, grid);
+  append(wrap, div('arch-row', backBox));
+
+  // Arrow
+  append(wrap, archArrow(ARCH_DATA.arrows[1]));
+
+  // Databases
+  const dbRow = div('arch-row');
+  dbRow.style.gap = '32px';
+  ARCH_DATA.databases.forEach(db => append(dbRow, archBox(db)));
+  append(wrap, dbRow);
+
+  return wrap;
+}
+
+// ─────────────────────────────────────────────
+// DIAGRAM 2 — CLASES
+// ─────────────────────────────────────────────
+function buildClassBox(cls) {
+  const box = div(`class-box ${cls.kind}`);
+
+  // Header
+  const head = div('class-head',
+    el('span', { cls:'class-stereo', text: cls.stereo }),
+    el('span', { cls:'class-name',   text: cls.name   }),
+  );
+  append(box, head);
+
+  // Enum values
+  if (cls.values) {
+    const sect = div('class-sect');
+    cls.values.forEach(v => append(sect, el('p', { html: `<span class="vis-pub">◆</span> ${v}` })));
+    if (cls.note) {
+      const note = el('p', { style: { fontSize:'.6rem', color:'#666', marginTop:'6px', whiteSpace:'pre-line' }, text: cls.note });
+      append(sect, note);
+    }
+    append(box, sect);
+    return box;
+  }
+
+  // Attrs
+  if (cls.attrs.length) {
+    const sect = div('class-sect');
+    cls.attrs.forEach(([vis, name, type]) => {
+      const visClass = vis === 'pub' ? 'vis-pub' : 'vis-priv';
+      const visChar  = vis === 'pub' ? '+' : '-';
+      append(sect, el('p', { html: `<span class="${visClass}">${visChar}</span> ${name}: <span class="type-kw">${type}</span>` }));
+    });
+    append(box, sect);
+  }
+
+  // Methods
+  if (cls.methods.length) {
+    const sect = div('class-sect');
+    cls.methods.forEach(([vis, name, ret]) => {
+      const visClass = vis === 'pub' ? 'vis-pub' : 'vis-priv';
+      const visChar  = vis === 'pub' ? '+' : '-';
+      append(sect, el('p', { cls:'method', html: `<span class="${visClass}">${visChar}</span> ${name}: <span class="type-kw">${ret}</span>` }));
+    });
+    append(box, sect);
+  }
+
+  if (cls.note) {
+    const sect = div('class-sect');
+    append(sect, el('p', { style:{ fontSize:'.6rem', color:'#666', fontStyle:'italic', whiteSpace:'pre-line' }, text: cls.note }));
+    append(box, sect);
+  }
+
+  return box;
+}
+
+function buildClassDiagram() {
+  const grid = div('class-grid');
+  CLASS_DATA.forEach(cls => append(grid, buildClassBox(cls)));
+  return grid;
+}
+
+// ─────────────────────────────────────────────
+// DIAGRAM 3 — SECUENCIA (SVG)
+// ─────────────────────────────────────────────
+function buildSequenceDiagram() {
+  const wrapper = div('seq-wrap');
+  const inner   = div('seq-svg-wrap');
+
+  const W = 900, H = 520;
+  const ACTOR_COUNT = SEQ_DATA.actors.length;
+  const COL_W = W / ACTOR_COUNT;
+  const ACTOR_Y = 20;
+  const LIFELINE_START = 68;
+  const MSG_START = 80;
+  const MSG_GAP   = 48;
+
+  const colorMap = { gold:'#c8922a', blue:'#7abfff', green:'#6dffb3', purple:'#b388ff' };
+
+  const svg = svgEl('svg', { viewBox:`0 0 ${W} ${H}`, width:'100%', style:'display:block;' });
+
+  // Actor boxes
+  SEQ_DATA.actors.forEach((actor, i) => {
+    const cx = COL_W * i + COL_W / 2;
+    const boxW = Math.min(COL_W - 10, 130);
+    const boxH = 36;
+    const color = colorMap[actor.color] || '#c8922a';
+
+    // Box
+    const rect = svgEl('rect', {
+      x: cx - boxW/2, y: ACTOR_Y,
+      width: boxW, height: boxH,
+      rx: 6, fill: '#0d1018',
+      stroke: color, 'stroke-opacity': '0.6',
+    });
+
+    // Text (split long labels)
+    const text = svgEl('text', {
+      x: cx, y: ACTOR_Y + 22,
+      'text-anchor': 'middle',
+      fill: color,
+      'font-family': 'Cinzel, serif',
+      'font-size': '9',
+      'letter-spacing': '1',
+    });
+    text.textContent = actor.label;
+
+    // Lifeline dashed
+    const line = svgEl('line', {
+      x1: cx, y1: ACTOR_Y + boxH,
+      x2: cx, y2: H - 20,
+      stroke: 'rgba(200,146,42,0.15)',
+      'stroke-dasharray': '5,5',
+    });
+
+    append(svg, line, rect, text);
+  });
+
+  // Messages
+  SEQ_DATA.messages.forEach((msg, idx) => {
+    const [from, to, label, style] = msg;
+    const y = MSG_START + idx * MSG_GAP;
+    const x1 = COL_W * from + COL_W / 2;
+    const x2 = COL_W * to   + COL_W / 2;
+    const isForward = x2 > x1;
+    const endX = isForward ? x2 - 6 : x2 + 6;
+    const color = style === 'solid' ? '#c8922a' : 'rgba(200,146,42,0.4)';
+
+    // Line
+    const line = svgEl('line', {
+      x1, y1: y, x2: endX, y2: y,
+      stroke: color,
+      'stroke-width': '1',
+      'stroke-dasharray': style === 'dashed' ? '4,3' : 'none',
+    });
+
+    // Arrowhead
+    const arrowX = endX;
+    const dirSign = isForward ? 1 : -1;
+    const poly = svgEl('polygon', {
+      points: `${arrowX},${y} ${arrowX - 8*dirSign},${y-4} ${arrowX - 8*dirSign},${y+4}`,
+      fill: color,
+    });
+
+    // Label
+    const midX = (x1 + x2) / 2;
+    const text = svgEl('text', {
+      x: midX, y: y - 6,
+      'text-anchor': 'middle',
+      fill: '#aaa',
+      'font-family': 'Share Tech Mono, monospace',
+      'font-size': '9',
+    });
+    text.textContent = label;
+
+    append(svg, line, poly, text);
+  });
+
+  // Legend
+  const legendItems = [
+    { x:20,  color:'#c8922a', dash:false, label:'Llamada síncrona' },
+    { x:180, color:'rgba(200,146,42,0.4)', dash:true,  label:'Retorno / respuesta' },
+  ];
+  legendItems.forEach(li => {
+    const line = svgEl('line', {
+      x1: li.x, y1: H - 10, x2: li.x + 30, y2: H - 10,
+      stroke: li.color, 'stroke-width':'1.5',
+      'stroke-dasharray': li.dash ? '4,3' : 'none',
+    });
+    const text = svgEl('text', {
+      x: li.x + 36, y: H - 6,
+      fill: '#666', 'font-family': 'Raleway, sans-serif', 'font-size': '10',
+    });
+    text.textContent = li.label;
+    append(svg, line, text);
+  });
+
+  append(inner, svg);
+  append(wrapper, inner);
+  return wrapper;
+}
+
+// ─────────────────────────────────────────────
+// DIAGRAM 4 — ESTADOS
+// ─────────────────────────────────────────────
+function buildStateCol(data) {
+  const col = div('');
+
+  append(col, el('p', { cls:'state-col-title', text: data.title }));
+
+  const colWrap = div('state-col');
+
+  data.nodes.forEach(node => {
+    if (node.arrow) {
+      const arrowDiv = div('state-arrow',
+        el('span', { text: node.arrow }),
+        el('span', { cls:'arr', text:'↓' }),
+      );
+      append(colWrap, arrowDiv);
+    } else if (node.row) {
+      // Side-by-side nodes
+      const rowDiv = div('');
+      rowDiv.style.cssText = 'display:flex; gap:20px; align-items:center;';
+      node.row.forEach(n => {
+        const nd = div(`state-node ${n.color}`);
+        append(nd, el('h4', { text: n.label }), el('p', { text: n.sub }));
+        append(rowDiv, nd);
+      });
+      append(colWrap, rowDiv);
+    } else {
+      const nd = div(`state-node ${node.color}`);
+      append(nd, el('h4', { text: node.label }), el('p', { text: node.sub }));
+      append(colWrap, nd);
+    }
+  });
+
+  append(col, colWrap);
+  return col;
+}
+
+function buildStateDiagram() {
+  const outer = div('state-outer',
+    buildStateCol(STATE_DATA.screens),
+    buildStateCol(STATE_DATA.turn),
+  );
+  return outer;
+}
+
+// ─────────────────────────────────────────────
+// DIAGRAM 5 — PATRONES
+// ─────────────────────────────────────────────
+function buildPatternsDiagram() {
+  const grid = div('pattern-grid');
+
+  PATTERN_DATA.forEach(group => {
+    const groupDiv = div('pattern-group');
+    append(groupDiv, el('h3', { text: group.groupTitle }));
+
+    group.items.forEach(item => {
+      const itemDiv = div('pattern-item');
+      append(itemDiv,
+        el('span', { cls: `p-badge ${item.badge}`, text: item.badgeLabel }),
+        div('p-info',
+          el('h4', { text: item.name }),
+          el('p',  { text: item.desc }),
+        ),
+      );
+      append(groupDiv, itemDiv);
+    });
+
+    append(grid, groupDiv);
+  });
+
+  return grid;
+}
+
+// ─────────────────────────────────────────────
+// DIAGRAM 6 — COMPONENTES
+// ─────────────────────────────────────────────
+function buildComponentDiagram() {
+  const diagram = div('comp-diagram');
+
+  COMPONENT_DATA.forEach(item => {
+    if (item.connector) {
+      const conn = div('comp-connector',
+        div('cl'),
+        el('span', { text: item.connector }),
+        div('cl'),
+      );
+      append(diagram, conn);
+      return;
+    }
+
+    const layer = div(`comp-layer ${item.kind}`);
+    append(layer, el('span', { cls:'comp-layer-label', text: item.label }));
+
+    const boxes = div('comp-boxes');
+    item.boxes.forEach(b => {
+      const box = div(`comp-box ${b.color}`);
+      append(box,
+        el('span', { cls:'cb-name', text: b.name }),
+        el('span', { cls:'cb-desc', text: b.desc }),
+      );
+      append(boxes, box);
+    });
+
+    append(layer, boxes);
+    append(diagram, layer);
+  });
+
+  return diagram;
+}
+
+
+// main.js — Punto de entrada. Construye toda la UI dinámicamente con JavaScript puro.
+import {
+  buildArchDiagram,
+  buildClassDiagram,
+  buildSequenceDiagram,
+  buildStateDiagram,
+  buildPatternsDiagram,
+  buildComponentDiagram,
+} from './diagrams.js';
+
+// ── Definición de tabs ─────────────────────
+const TABS = [
+  {
+    id: 'arch',
+    label: '1. Arquitectura',
+    title: 'DIAGRAMA DE ARQUITECTURA',
+    sub:   'Stack Full-Stack — Frontend · Backend · Base de Datos',
+    build: buildArchDiagram,
+  },
+  {
+    id: 'class',
+    label: '2. Clases',
+    title: 'DIAGRAMA DE CLASES',
+    sub:   'Entidades principales, Servicios y DTOs — Backend',
+    build: buildClassDiagram,
+  },
+  {
+    id: 'seq',
+    label: '3. Secuencia',
+    title: 'DIAGRAMA DE SECUENCIA',
+    sub:   'Flujo de Combate — Jugador ataca a Enemigo',
+    build: buildSequenceDiagram,
+  },
+  {
+    id: 'state',
+    label: '4. Estados',
+    title: 'MÁQUINA DE ESTADOS',
+    sub:   'Estados del Juego — Ciclo de Turno del Jugador',
+    build: buildStateDiagram,
+  },
+  {
+    id: 'patterns',
+    label: '5. Patrones',
+    title: 'PATRONES DE DISEÑO',
+    sub:   '28+ Patrones Identificados — Backend y Frontend',
+    build: buildPatternsDiagram,
+  },
+  {
+    id: 'component',
+    label: '6. Componentes',
+    title: 'DIAGRAMA DE COMPONENTES',
+    sub:   'Módulos del Sistema — Dependencias y Capas',
+    build: buildComponentDiagram,
+  },
+];
+
+// ── Construcción del NAV ───────────────────
+function buildNav(onTabClick) {
+  const nav = el('nav', { cls: 'ac-nav' });
+  append(nav, el('span', { cls: 'ac-nav-brand', text: '♛ ASHEN CROWN' }));
+
+  const tabs = div('ac-tabs');
+  TABS.forEach(tab => {
+    const btn = el('button', {
+      cls:  'ac-tab',
+      text: tab.label,
+      attrs: { 'data-tab': tab.id },
+      on: { click: () => onTabClick(tab.id) },
+    });
+    append(tabs, btn);
+  });
+
+  append(nav, tabs);
+  return nav;
+}
+
+// ── Construcción de una sección ────────────
+function buildSection(tab) {
+  const section = div('ac-section');
+  section.id = `sec-${tab.id}`;
+
+  // Header: título + subtítulo + línea dorada
+  const header = div('ac-header',
+    el('h2', { cls: 'ac-title', text: tab.title }),
+    el('p',  { cls: 'ac-sub',   text: tab.sub   }),
+    div('ac-line'),
+  );
+  append(section, header);
+
+  // Contenido del diagrama (lazy: se construye la primera vez)
+  let built = false;
+  section.dataset.built = 'false';
+
+  function ensureBuilt() {
+    if (!built) {
+      append(section, tab.build());
+      built = true;
+    }
+  }
+
+  section._ensureBuilt = ensureBuilt;
+  return section;
+}
+
+// ── Lógica de activación de tabs ──────────
+function activateTab(id, sections, navBtns) {
+  // Actualizar botones
+  navBtns.forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.tab === id);
+  });
+
+  // Mostrar sección activa y construir si es primera vez
+  sections.forEach(sec => {
+    const isActive = sec.id === `sec-${id}`;
+    sec.classList.toggle('active', isActive);
+    if (isActive) sec._ensureBuilt();
+  });
+}
+
+// ── Bootstrap ─────────────────────────────
+function init() {
+  injectGlobalStyles();
+
+  const app = document.getElementById('app');
+
+  // 1. Construir secciones
+  const sections = TABS.map(buildSection);
+
+  // 2. Construir nav (necesita referencia a secciones y botones)
+  let navBtns = [];
+  const nav = buildNav((id) => activateTab(id, sections, navBtns));
+
+  // 3. Recoger los botones del nav ya creados
+  navBtns = Array.from(nav.querySelectorAll('.ac-tab'));
+
+  // 4. Montar todo en el DOM
+  append(app, nav, ...sections);
+
+  // 5. Activar primer tab
+  activateTab(TABS[0].id, sections, navBtns);
+}
+
+init();
+
+  </script>
+</body>
+</html>
